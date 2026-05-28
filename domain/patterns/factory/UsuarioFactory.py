@@ -24,6 +24,7 @@ Estructura:
 """
 
 from abc import ABC, abstractmethod
+from datetime import date
 from domain.entities.Usuario import Usuario
 
 
@@ -40,8 +41,10 @@ class UsuarioFactory(ABC):
         self,
         nombre: str,
         apellido: str,
+        documento: str,
         email: str,
         passwordHash: str,
+        fechaNacimiento: date,
         telefono: str | None = None,
     ) -> Usuario:
         pass
@@ -62,7 +65,7 @@ class UsuarioFactory(ABC):
         from domain.patterns.factory.EntrenadorFactory import EntrenadorFactory
         from domain.patterns.factory.AdminFactory import AdminFactory
 
-        factories = dict[str, "UsuarioFactory"]={
+        factories: dict[str, "UsuarioFactory"] = {
             "cliente": ClienteFactory(),
             "entrenador": EntrenadorFactory(),
             "administrador": AdminFactory(),
@@ -71,10 +74,9 @@ class UsuarioFactory(ABC):
         factory = factories.get(rol.lower())
 
         if factory is None:
-            rolesValidos =list(factories.keys())
+            rolesValidos = list(factories.keys())
             raise ValueError(
-                f"Rol '{rol}' no reconocido. "
-                f"Roles válidos: {rolesValidos}"
+                f"Rol '{rol}' no reconocido. " f"Roles válidos: {rolesValidos}"
             )
 
         return factory

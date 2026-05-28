@@ -54,7 +54,7 @@ class AdminService(IAdminService):
 
     async def verTodasLasMembresias(self) -> list[Membresia]:
         return await self._repo.obtenerTodasLasMembresias()
-    
+
     async def verEntrenadores(self) -> list[Usuario]:
         return await self._repo.obtenerEntrenadores()
 
@@ -71,11 +71,11 @@ class AdminService(IAdminService):
         membresias = await self._repo.obtenerTodasLasMembresias()
         membresiaActiva = next(
             (
-                m for m in membresias
-                if m.usuarioID == clienteId
-                and m.estado == EstadoMembresiaEnum.ACTIVA
+                m
+                for m in membresias
+                if m.usuarioId == clienteId and m.estado == EstadoMembresiaEnum.ACTIVA
             ),
-            None
+            None,
         )
 
         if membresiaActiva is not None:
@@ -176,11 +176,9 @@ class AdminService(IAdminService):
         )
 
         return await self._repo.crearClaseGrupal(clase)
-    
 
     async def verTodasLasClases(self) -> list[ClaseGrupal]:
         return await self._repo.obtenerTodasLasClases()
-
 
     # ── Gestión de asignaciones ───────────────────────────────────────────────
 
@@ -210,7 +208,7 @@ class AdminService(IAdminService):
                 f"asignado a {cliente.nombre} {cliente.apellido}. "
                 f"Proceda a crear la rutina desde el módulo de entrenamiento."
             ),
-            "clienteId":    clienteId,
+            "clienteId": clienteId,
             "entrenadorId": entrenadorId,
         }
 
@@ -227,6 +225,7 @@ class AdminService(IAdminService):
 
         # Buscar la rutina activa que vincula este par
         from sqlalchemy import select
+
         resultado = await self._db.execute(
             select(Rutina).where(
                 Rutina.clienteId == clienteId,
@@ -250,7 +249,7 @@ class AdminService(IAdminService):
                 f"Entrenador desvinculado del cliente exitosamente. "
                 f"La rutina '{rutina.nombre}' fue desactivada."
             ),
-            "clienteId":    clienteId,
+            "clienteId": clienteId,
             "entrenadorId": entrenadorId,
             "rutinaDesactivadaId": rutina.id,
         }

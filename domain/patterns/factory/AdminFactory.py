@@ -21,6 +21,8 @@ Responsabilidad:
     no en la factory.
 """
 
+from datetime import date
+
 from domain.entities.Usuario import Usuario
 from domain.enums.RolEnum import RolEnum
 from domain.patterns.factory.UsuarioFactory import UsuarioFactory
@@ -33,8 +35,10 @@ class AdminFactory(UsuarioFactory):
         self,
         nombre: str,
         apellido: str,
+        documento: str,
         email: str,
         passwordHash: str,
+        fechaNacimiento: date,
         telefono: str | None = None,
     ) -> Usuario:
         """
@@ -47,8 +51,10 @@ class AdminFactory(UsuarioFactory):
         usuario = Usuario(
             nombre=nombre,
             apellido=apellido,
+            documento=documento,
             email=email,
             passwordHash=passwordHash,
+            fechaNacimiento=fechaNacimiento,
             telefono=telefono,
             rol=RolEnum.ADMINISTRADOR,
             isActive=True,

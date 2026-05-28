@@ -4,20 +4,22 @@ usuarioSchema.py
 Schemas Pydantic para el módulo de usuarios.
 """
 
-from datetime import datetime
+from datetime import date, datetime
 from pydantic import BaseModel, EmailStr, field_validator
 from domain.enums.RolEnum import RolEnum
 
-
 # ── Request ───────────────────────────────────────────────────────────────────
 
+
 class UsuarioRequest(BaseModel):
-    nombre:   str
+    nombre: str
     apellido: str
-    email:    EmailStr
+    documento: str
+    email: EmailStr
     password: str
-    rol:      RolEnum
+    rol: RolEnum
     telefono: str | None = None
+    fechaNacimiento: date
 
     @field_validator("password")
     @classmethod
@@ -37,35 +39,51 @@ class UsuarioRequest(BaseModel):
             raise ValueError("Este campo no puede estar vacío")
         return v.strip()
 
+    @field_validator("documento")
+    @classmethod
+    def validarDocumento(cls, v: str) -> str:
+        if not v or not v.strip():
+            raise ValueError("Este campo no puede estar vacío")
+        return v.strip()
+
+    @field_validator("fechaNacimiento")
+    @classmethod
+    def validarFechaNacimiento(cls, v: date) -> date:
+        if v >= date.today():
+            raise ValueError("La fecha de nacimiento debe ser anterior a hoy")
+        return v
+
 
 class UsuarioUpdateRequest(BaseModel):
     """Para actualizar datos básicos. No permite cambiar rol ni password aquí."""
-    nombre:   str | None = None
+
+    nombre: str | None = None
     apellido: str | None = None
     telefono: str | None = None
 
 
 class AsignarEntrenadorRequest(BaseModel):
-    clienteId:    int
+    clienteId: int
     entrenadorId: int
 
 
 # ── Response ──────────────────────────────────────────────────────────────────
 
+
 class UsuarioResponse(BaseModel):
-    id:        int
-    nombre:    str
-    apellido:  str
-    email:     str
-    telefono:  str | None
-    rol:       RolEnum
-    isActive:  bool
+    id: int
+    nombre: str
+    apellido: str
+    email: str
+    telefono: str | None
+    rol: RolEnum
+    isActive: bool
     createdAt: datetime
 
     model_config = {"from_attributes": True}
 
 
 class AsignarEntrenadorResponse(BaseModel):
-    mensaje:      str
-    clienteId:    int
+    mensaje: str
+    clienteId: int
     entrenadorId: int

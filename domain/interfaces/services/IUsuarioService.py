@@ -26,6 +26,7 @@ Contexto:
 """
 
 from abc import ABC, abstractmethod
+from datetime import date
 from domain.entities.Usuario import Usuario
 
 
@@ -39,9 +40,11 @@ class IUsuarioService(ABC):
         self,
         nombre: str,
         apellido: str,
+        documento: str,
         email: str,
         password: str,
         rol: str,
+        fechaNacimiento: date,
         telefono: str | None = None,
     ) -> Usuario:
         """
@@ -53,9 +56,11 @@ class IUsuarioService(ABC):
         Args:
             nombre    : Nombre del usuario
             apellido  : Apellido del usuario
+            documento : Documento de identidad
             email     : Email único (se usa para el login)
             password  : Contraseña en texto plano (se hashea internamente)
             rol       : "cliente", "entrenador" o "administrador"
+            fechaNacimiento: Fecha de nacimiento del usuario
             telefono  : Teléfono de contacto (opcional)
 
         Returns:

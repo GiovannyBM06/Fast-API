@@ -7,6 +7,8 @@ from sqlalchemy.orm import relationship
 from domain.entities.AuditBase import AuditBase
 from domain.enums.EstadoMembresiaEnum import EstadoMembresiaEnum
 from domain.enums.TipoMembresiaEnum import TipoMembresiaEnum
+
+
 class Membresia(AuditBase):
     """
     Tabla: membresias
@@ -14,27 +16,17 @@ class Membresia(AuditBase):
 
     __tablename__ = "membresias"
 
-    usuarioId = Column(Integer, ForeignKey("usuarios.id"), nullable=False)
+    usuarioId = Column("usuarioID", Integer, ForeignKey("usuarios.id"), nullable=False)
     tipo = Column(Enum(TipoMembresiaEnum), nullable=False)
     estado = Column(
-        Enum(EstadoMembresiaEnum),
-        nullable=False,
-        default=EstadoMembresiaEnum.PENDIENTE
+        Enum(EstadoMembresiaEnum), nullable=False, default=EstadoMembresiaEnum.PENDIENTE
     )
     fechaInicio = Column(Date, nullable=True)
     fechaVencimiento = Column(Date, nullable=True)
 
-    
-    #Relaciones
+    # Relaciones
     usuario = relationship("Usuario", back_populates="membresia")
-    pago = relationship(
-        "Pago",
-        back_populates="membresia",
-        uselist=False
-    )
+    pago = relationship("Pago", back_populates="membresia", uselist=False)
+
     def __repr__(self):
-        return (
-            f"<Membresia id={self.id} "
-            f"tipo={self.tipo} "
-            f"estado={self.estado}>"
-        )
+        return f"<Membresia id={self.id} " f"tipo={self.tipo} " f"estado={self.estado}>"

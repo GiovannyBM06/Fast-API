@@ -15,7 +15,8 @@ Beneficio del patrón Repository aquí:
 """
 
 from typing import TypeVar, Generic, Type
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
 from domain.interfaces.repositories.IGenericRepository import IGenericRepository
 from domain.entities.AuditBase import AuditBase
 
@@ -32,7 +33,7 @@ class GenericRepository(IGenericRepository[T], Generic[T]):
                 super().__init__(db, Usuario)
     """
 
-    async def __init__(self, db: Session, modelo: Type[T]):
+    def __init__(self, db: AsyncSession, modelo: Type[T]):
         """
         Args:
             db     : Sesión de SQLAlchemy inyectada por FastAPI (Depends)
@@ -44,12 +45,14 @@ class GenericRepository(IGenericRepository[T], Generic[T]):
     # ── IGenericRepository implementation ────────────────────────────────────
 
     async def obtenerPorId(self, id: int) -> T | None:
-        return await self._db.query(self._modelo).filter(
-            self._modelo.id == id
-        ).first()
+        resultado = await self._db.execute(
+            select(self._modelo).where(self._modelo.id == id)
+        )
+        return resultado.scalar_one_or_none()
 
     async def obtenerTodos(self) -> list[T]:
-        return await self._db.query(self._modelo).all()
+        resultado = await self._db.execute(select(self._modelo))
+        return list(resultado.scalars().all())
 
     async def crear(self, entidad: T) -> T:
         self._db.add(entidad)

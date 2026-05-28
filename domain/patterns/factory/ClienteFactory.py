@@ -18,6 +18,8 @@ Responsabilidad:
     y activa la membresía, y finalmente el entrenador asigna la rutina.
 """
 
+from datetime import date
+
 from domain.entities.Usuario import Usuario
 from domain.enums.RolEnum import RolEnum
 from domain.patterns.factory.UsuarioFactory import UsuarioFactory
@@ -30,8 +32,10 @@ class ClienteFactory(UsuarioFactory):
         self,
         nombre: str,
         apellido: str,
+        documento: str,
         email: str,
-        passworHash: str,
+        passwordHash: str,
+        fechaNacimiento: date,
         telefono: str | None = None,
     ) -> Usuario:
         """
@@ -45,13 +49,13 @@ class ClienteFactory(UsuarioFactory):
         usuario = Usuario(
             nombre=nombre,
             apellido=apellido,
+            documento=documento,
             email=email,
-            passworHash=passworHash,
+            passwordHash=passwordHash,
+            fechaNacimiento=fechaNacimiento,
             telefono=telefono,
             rol=RolEnum.CLIENTE,
-            is_active=True,
+            isActive=True,
         )
 
         return usuario
-
-         

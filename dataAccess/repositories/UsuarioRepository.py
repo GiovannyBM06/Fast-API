@@ -20,7 +20,8 @@ Responsabilidad clave:
         WHERE rol = 'cliente'
 """
 
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
 from domain.entities.Usuario import Usuario
 from domain.enums.RolEnum import RolEnum
 from domain.interfaces.repositories.IUsuarioRepository import IUsuarioRepository
@@ -35,7 +36,7 @@ class UsuarioRepository(GenericRepository[Usuario], IUsuarioRepository):
     Implementa métodos específicos de IUsuarioRepository.
     """
 
-    def __init__(self, db: Session):
+    def __init__(self, db: AsyncSession):
         # Le indica al GenericRepository qué modelo gestiona
         super().__init__(db, Usuario)
 
@@ -46,18 +47,20 @@ class UsuarioRepository(GenericRepository[Usuario], IUsuarioRepository):
         Búsqueda por email sin filtro de rol.
         Usada en el login: en ese momento no se sabe aún qué rol tiene el usuario.
         """
-        return await self._db.query(Usuario).filter(
-            Usuario.email == email
-        ).first()
+        resultado = await self._db.execute(
+            select(Usuario).where(Usuario.email == email)
+        )
+        return resultado.scalar_one_or_none()
 
     async def existeEmail(self, email: str) -> bool:
         """
         Verificación de unicidad de email.
         Más eficiente que obtenerPorEmail porque solo hace COUNT en BD.
         """
-        return await self._db.query(Usuario).filter(
-            Usuario.email == email
-        ).count() > 0
+        resultado = await self._db.execute(
+            select(Usuario.id).where(Usuario.email == email)
+        )
+        return resultado.first() is not None
 
     async def obtenerPorRol(self, rol: RolEnum) -> list[Usuario]:
         """
@@ -65,9 +68,8 @@ class UsuarioRepository(GenericRepository[Usuario], IUsuarioRepository):
         El filtro está encapsulado aquí: ningún servicio escribe
         'WHERE rol = X' directamente.
         """
-        return await self._db.query(Usuario).filter(
-            Usuario.rol == rol
-        ).all()
+        resultado = await self._db.execute(select(Usuario).where(Usuario.rol == rol))
+        return list(resultado.scalars().all())
 
     async def actualizarResetToken(self, usuarioId: int, token: str | None) -> bool:
         """

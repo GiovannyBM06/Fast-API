@@ -36,6 +36,7 @@ router = APIRouter(prefix="/usuarios", tags=["Usuarios"])
 
 # ── Perfil propio (cualquier rol autenticado) ─────────────────────────────────
 
+
 @router.get(
     "/me",
     response_model=UsuarioResponse,
@@ -48,6 +49,7 @@ async def obtenerPerfil(
 
 
 # ── CRUD (solo administrador) ─────────────────────────────────────────────────
+
 
 @router.post(
     "",
@@ -64,9 +66,11 @@ async def crearUsuario(
         return await service.crearUsuario(
             nombre=body.nombre,
             apellido=body.apellido,
+            documento=body.documento,
             email=body.email,
             password=body.password,
             rol=body.rol.value,
+            fechaNacimiento=body.fechaNacimiento,
             telefono=body.telefono,
         )
     except ValueError as e:
@@ -153,6 +157,7 @@ async def eliminarUsuario(
 
 
 # ── Asignaciones (solo administrador) ────────────────────────────────────────
+
 
 @router.post(
     "/asignar-entrenador",

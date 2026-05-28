@@ -15,6 +15,8 @@ Esto permite en el futuro inyectar un repositorio mock en tests
 sin modificar el servicio.
 """
 
+from datetime import date
+
 from passlib.context import CryptContext
 
 from domain.entities.Usuario import Usuario
@@ -44,17 +46,17 @@ class UsuarioService(IUsuarioService):
         self,
         nombre: str,
         apellido: str,
+        documento: str,
         email: str,
         password: str,
         rol: str,
+        fechaNacimiento: date,
         telefono: str | None = None,
     ) -> Usuario:
-    
+
         # 1. Unicidad de email (delegado al repositorio)
         if await self._repo.existeEmail(email):
-            raise ValueError(
-                f"Ya existe un usuario registrado con el email '{email}'"
-            )
+            raise ValueError(f"Ya existe un usuario registrado con el email '{email}'")
 
         # 2. Hash de contraseña (nunca se almacena texto plano)
         passwordHash = pwdContext.hash(password)
@@ -64,8 +66,10 @@ class UsuarioService(IUsuarioService):
         nuevoUsuario = factory.crearUsuario(
             nombre=nombre,
             apellido=apellido,
+            documento=documento,
             email=email,
             passwordHash=passwordHash,
+            fechaNacimiento=fechaNacimiento,
             telefono=telefono,
         )
 
@@ -107,7 +111,7 @@ class UsuarioService(IUsuarioService):
                 f"asignado a {cliente.nombre} {cliente.apellido}. "
                 f"Proceda a crear la rutina desde el módulo de entrenamiento."
             ),
-            "clienteId":    clienteId,
+            "clienteId": clienteId,
             "entrenadorId": entrenadorId,
         }
 
